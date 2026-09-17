@@ -6,6 +6,8 @@
  copyright notice and this permission notice appear in all copies.
 */
 
+#include <common/closefrom.h>
+
 #if LIBCOMMON_NEED_CLOSEFROM
 
 #if defined(__linux__)
