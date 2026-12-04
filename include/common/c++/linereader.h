@@ -36,6 +36,18 @@ public:
 
    char *
    ReadLine(error *err);
+
+   // Returns the number of characters read in last line, including newline chars.
+   // Note that for PreserveNewline=false, this may exceed the C string length.
+   //
+   inline size_t
+   GetLastLineLength()
+   {
+      auto r = lineBuf.size();
+      if (r)
+         --r;
+      return r;
+   }
 };
 
 } // end namespace
