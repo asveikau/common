@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2020 Andrew Sveikauskas
+ Copyright (C) 2020, 2026 Andrew Sveikauskas
 
  Permission to use, copy, modify, and distribute this software for any
  purpose with or without fee is hereby granted, provided that the above
@@ -25,6 +25,11 @@ class LineReader
 public:
    LineReader(common::Stream *str);
    LineReader(const LineReader &) = delete;
+
+   // If set to true, newlines will be left in the buffer returned to the
+   // callee.  Default is false.
+   //
+   bool PreserveNewline;
 
    int
    ReadChar(error *err);

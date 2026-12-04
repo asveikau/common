@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2020 Andrew Sveikauskas
+ Copyright (C) 2020, 2026 Andrew Sveikauskas
 
  Permission to use, copy, modify, and distribute this software for any
  purpose with or without fee is hereby granted, provided that the above
@@ -8,7 +8,7 @@
 
 #include <common/c++/linereader.h>
 
-common::LineReader::LineReader(common::Stream *str) : stream(str), off(0), inBuf(0) {}
+common::LineReader::LineReader(common::Stream *str) : stream(str), off(0), inBuf(0), PreserveNewline(false) {}
 
 int
 common::LineReader::ReadChar(error *err)
@@ -40,40 +40,71 @@ common::LineReader::ReadLine(error *err)
 
    for (;;)
    {
-      int c = ReadChar(err);
+      int c = ReadChar(err), oc;
       ERROR_CHECK(err);
+
+      bool eol = false;
+
+#define PUT(X) \
+      do                               \
+      {                                \
+         try                           \
+         {                             \
+            lineBuf.push_back(X);      \
+         }                             \
+         catch (const std::bad_alloc&) \
+         {                             \
+            ERROR_SET(err, nomem);     \
+         }                             \
+      } while (0)
 
       switch (c)
       {
-      case EOF:
-         if (!lineBuf.size())
-            goto exit;
-         c = 0;
-         break;
       case '\r':
-         // Try to convert CRLF to LF.
+         // Try to process CRLF as a single line.
+         //
+         oc = c;
+
          c = ReadChar(err);
          ERROR_CHECK(err);
-         // Put back any non-'\n' char
-         if (c != EOF && c != '\n')
-            off--;
-         // fall through
+         if (c == '\n')
+            PUT(oc);
+         else
+         {
+            // Put back any non-'\n' char
+            if (c != EOF)
+               off--;
+            c = oc;
+         }
+         // Fall through
       case '\n':
-         c = 0;
+         PUT(c);
+         eol = true;
+         break;
+      case EOF:
+         eol = true;
+         if (!lineBuf.size())
+            goto exit;
          break;
       }
 
-      try
-      {
-         lineBuf.push_back(c);
-      }
-      catch (const std::bad_alloc&)
-      {
-         ERROR_SET(err, nomem);
-      }
-      if (c == 0)
+      if (eol)
          break;
+
+      PUT(c);
    }
+
+   if (!PreserveNewline)
+   {
+      auto q = lineBuf.data();
+      auto p = q + lineBuf.size() - 1;
+      while (p >= q && (*p == '\r' || *p == '\n'))
+         *p-- = 0;
+   }
+
+   PUT(0);
+
+#undef PUT
 
    return (char*)lineBuf.data();
 exit:
