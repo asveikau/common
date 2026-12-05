@@ -3,6 +3,7 @@
 #include <string>
 #include <cstring>
 
+#include <common/logger.h>
 #include <common/c++/stream.h>
 #include <common/c++/linereader.h>
 
@@ -80,6 +81,14 @@ int main()
 
     int totalPassed = 0;
     int totalFailed = 0;
+
+    log_register_callback(
+        [] (void *ctx, const char *msg)
+        {
+            std::cerr << msg << std::endl;
+        },
+        nullptr
+    );
 
     for (const auto& test : tests)
     {
