@@ -5,6 +5,7 @@ LIBCOMMON_ROOT=../
 include ../Makefile.inc
 
 TESTS=append-path$(EXESUFFIX) utf$(EXESUFFIX) log$(EXESUFFIX) cp$(EXESUFFIX)
+TESTS+=linereader$(EXESUFFIX)
 
 ifndef WINDOWS
 TESTS+=fsinfo$(EXESUFFIX)
@@ -32,3 +33,6 @@ log$(EXESUFFIX): log.c $(LIBCOMMON)
 
 cp$(EXESUFFIX): cp.c $(LIBCOMMON)
 	$(CC) $(CFLAGS) -o $@ cp.c $(LIBCOMMON)
+
+linereader$(EXESUFFIX): linereader.cc $(LIBCOMON)
+	$(CXX) -g $(CFLAGS) -o $@ linereader.cc $(LIBCOMMON)
