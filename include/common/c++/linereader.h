@@ -34,6 +34,10 @@ public:
    int
    ReadChar(error *err);
 
+   // The buffer is stored within the reader and lasts until the duration of the
+   // next ReadLine() call.
+   // NULL indicates EOF.
+   //
    char *
    ReadLine(error *err);
 
@@ -49,6 +53,9 @@ public:
       return r;
    }
 
+   // If end of file is reached, this may return a short count without indicating
+   // error.  Otherwise, returns up to n if the seek worked.
+   //
    size_t
    Skip(size_t n, error *err);
 };
