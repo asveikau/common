@@ -123,7 +123,7 @@ int main()
             reader.Skip(test.skipAmount, &err);
             ERROR_CHECK(&err);
 
-            testPassed = true;
+            bool pass = true;
             for (size_t i = 0; i < test.expectedLines.size(); ++i)
             {
                 char* result = reader.ReadLine(&err);
@@ -131,16 +131,17 @@ int main()
 
                 if (!Verify(test.name, test.expectedLines[i], result, "ReadLine"))
                 {
-                    testPassed = false;
+                    pass = false;
                 }
 
                 if (reader.GetLastLineLength() != test.expectedLengths[i])
                 {
                     std::cerr << "[FAILED] " << test.name << " (Length) -> Expected: " 
                               << test.expectedLengths[i] << ", Got: " << reader.GetLastLineLength() << std::endl;
-                    testPassed = false;
+                    pass = false;
                 }
             }
+            testPassed = pass;
         }
 
     exit:
