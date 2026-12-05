@@ -48,6 +48,9 @@ public:
          --r;
       return r;
    }
+
+   size_t
+   Skip(size_t n, error *err);
 };
 
 } // end namespace

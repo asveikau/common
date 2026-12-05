@@ -7,6 +7,7 @@
 */
 
 #include <common/c++/linereader.h>
+#include <common/minmax.h>
 
 common::LineReader::LineReader(common::Stream *str) : stream(str), off(0), inBuf(0), PreserveNewline(false) {}
 
@@ -109,4 +110,26 @@ common::LineReader::ReadLine(error *err)
    return (char*)lineBuf.data();
 exit:
    return nullptr;
+}
+
+size_t
+common::LineReader::Skip(size_t n, error *err)
+{
+   size_t r = MIN(n, inBuf - off);
+   n -= r;
+   off += r;
+   if (n)
+   {
+      auto opos = stream->GetPosition(err);
+      ERROR_CHECK(err);
+      stream->Seek(n, SEEK_CUR, err);
+      ERROR_CHECK(err);
+      auto pos = stream->GetPosition(err);
+      ERROR_CHECK(err);
+      if (opos > pos)
+         ERROR_SET(err, unknown, "Seeked backwards?");
+      r += (pos - opos);
+   }
+exit:
+   return r;
 }
