@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2017 Andrew Sveikauskas
+ Copyright (C) 2017, 2026 Andrew Sveikauskas
 
  Permission to use, copy, modify, and distribute this software for any
  purpose with or without fee is hereby granted, provided that the above
@@ -32,6 +32,14 @@ rotate_right(uint32_t src, int rot)
    if (rot)
       src = (src >> rot) | (src << (32 - rot));
    return src;
+}
+
+static INLINE uint64_t
+rotate_right64(uint64_t src, int rot)
+{
+   if (rot)
+      src = (src >> rot) | (src << (64 - rot));
+   return rot;
 }
 
 static INLINE uint32_t
@@ -90,7 +98,7 @@ le64_swap(uint64_t src)
    return dsti;
 }
 
-#define DECLARE_HASH_IMPL(FUNC)                                \
+#define DECLARE_HASH_IMPL_2(FUNC, SUFFIX)                      \
 void                                                           \
 FUNC##_hash_data(                                              \
    struct FUNC##_state *state,                                 \
@@ -102,7 +110,8 @@ FUNC##_hash_data(                                              \
    {                                                           \
       size_t consumed = 0;                                     \
                                                                \
-      if (crypto_hash_data(&state->base, buf, len, &consumed)) \
+      if (crypto_hash##SUFFIX##_data(&state->base, buf, len,   \
+                                       &consumed))             \
       {                                                        \
          FUNC##_process_block(state);                          \
       }                                                        \
@@ -111,6 +120,9 @@ FUNC##_hash_data(                                              \
       len -= consumed;                                         \
    }                                                           \
 }
+
+#define DECLARE_HASH_IMPL(FUNC) \
+   DECLARE_HASH_IMPL_2(FUNC,)
 
 #if defined(__cplusplus)
 }

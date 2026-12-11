@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2017 Andrew Sveikauskas
+ Copyright (C) 2017, 2026 Andrew Sveikauskas
 
  Permission to use, copy, modify, and distribute this software for any
  purpose with or without fee is hereby granted, provided that the above
@@ -16,30 +16,36 @@
 extern "C" {
 #endif
 
-struct crypto_hash
-{
-   uint64_t length;
-   uint32_t buffer[16];
-   void *current_pos;
-};
-
-void
-crypto_hash_init(struct crypto_hash *obj);
-
-int
-crypto_hash_data(
-   struct crypto_hash *obj,
-   const void *data,
-   size_t len,
-   size_t *bytes_consumed
+#define CRYPTO_HASH_STRUCT(TYPE, SUFFIX)                    \
+struct crypto_hash##SUFFIX                                  \
+{                                                           \
+   uint64_t length;                                         \
+   TYPE buffer[16];                                         \
+   void *current_pos;                                       \
+};                                                          \
+                                                            \
+void                                                        \
+crypto_hash##SUFFIX##_init(struct crypto_hash##SUFFIX *obj);\
+                                                            \
+int                                                         \
+crypto_hash##SUFFIX##_data(                                 \
+   struct crypto_hash##SUFFIX *obj,                         \
+   const void *data,                                        \
+   size_t len,                                              \
+   size_t *bytes_consumed                                   \
+);                                                          \
+                                                            \
+void                                                        \
+crypto_hash##SUFFIX##_get_padding(                          \
+   struct crypto_hash##SUFFIX *obj,                         \
+   const void **buffer,                                     \
+   size_t *length                                           \
 );
 
-void
-crypto_hash_get_padding(
-   struct crypto_hash *obj,
-   const void **buffer,
-   size_t *length
-);
+CRYPTO_HASH_STRUCT(uint32_t,)
+CRYPTO_HASH_STRUCT(uint64_t, _64)
+
+#undef CRYPTO_HASH_STRUCT
 
 #if defined(__cplusplus)
 }

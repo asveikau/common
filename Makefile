@@ -13,7 +13,7 @@ DISABLE_TESTS:=y
 endif
 
 ifndef DISABLE_TESTS
-TESTS=md5$(EXESUFFIX) sha1$(EXESUFFIX) sha256$(EXESUFFIX)
+TESTS=md5$(EXESUFFIX) sha1$(EXESUFFIX) sha256$(EXESUFFIX) sha512$(EXESUFFIX)
 endif
 
 all-phony: $(LIBCOMMON) $(TESTS)
@@ -30,6 +30,8 @@ sha1$(EXESUFFIX): src/crypto/test/hash.c $(LIBCOMMON) $(XP_SUPPORT_OBJS)
 	${CC} -Iinclude -DHASH_ALGORITHM=sha1 -o $@ $< -L. -lcommon $(LDFLAGS)
 sha256$(EXESUFFIX): src/crypto/test/hash.c $(LIBCOMMON) $(XP_SUPPORT_OBSJ)
 	${CC} -Iinclude -DHASH_ALGORITHM=sha256 -o $@ $< -L. -lcommon $(LDFLAGS)
+sha512$(EXESUFFIX): src/crypto/test/hash.c $(LIBCOMMON) $(XP_SUPPORT_OBSJ)
+	${CC} -Iinclude -DHASH_ALGORITHM=sha512 -o $@ $< -L. -lcommon $(LDFLAGS)
 
 export
 depend:

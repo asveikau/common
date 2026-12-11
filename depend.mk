@@ -113,3 +113,5 @@ $(LIBCOMMON_ROOT)src/crypto/sha1.o: $(LIBCOMMON_ROOT)src/crypto/sha1.c $(LIBCOMM
 	$(CC) $(CFLAGS) $(LIBCOMMON_CFLAGS) $(LATE_CFLAGS) -c -o $@ $<
 $(LIBCOMMON_ROOT)src/crypto/sha256.o: $(LIBCOMMON_ROOT)src/crypto/sha256.c $(LIBCOMMON_ROOT)include/common/arraysize.h $(LIBCOMMON_ROOT)include/common/crypto/hash.h $(LIBCOMMON_ROOT)include/common/crypto/misc.h $(LIBCOMMON_ROOT)include/common/crypto/sha256.h $(LIBCOMMON_ROOT)include/common/inline.h $(LIBCOMMON_ROOT)include/common/minmax.h
 	$(CC) $(CFLAGS) $(LIBCOMMON_CFLAGS) $(LATE_CFLAGS) -c -o $@ $<
+$(LIBCOMMON_ROOT)src/crypto/sha512.o: $(LIBCOMMON_ROOT)src/crypto/sha512.c $(LIBCOMMON_ROOT)include/common/arraysize.h $(LIBCOMMON_ROOT)include/common/crypto/hash.h $(LIBCOMMON_ROOT)include/common/crypto/misc.h $(LIBCOMMON_ROOT)include/common/crypto/sha512.h $(LIBCOMMON_ROOT)include/common/inline.h $(LIBCOMMON_ROOT)include/common/minmax.h
+	$(CC) $(CFLAGS) $(LIBCOMMON_CFLAGS) $(LATE_CFLAGS) -c -o $@ $<

@@ -52,6 +52,7 @@ LIBCOMMON_SRC:=\
    $(LIBCOMMON_ROOT)src/crypto/hash.c \
    $(LIBCOMMON_ROOT)src/crypto/sha1.c \
    $(LIBCOMMON_ROOT)src/crypto/sha256.c \
+   $(LIBCOMMON_ROOT)src/crypto/sha512.c \
    $(LIBCOMMON_ROOT)src/crypto/md5.c \
    $(LIBCOMMON_ROOT)src/crypto/rng.c \
 
