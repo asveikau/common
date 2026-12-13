@@ -39,7 +39,7 @@ rotate_right64(uint64_t src, int rot)
 {
    if (rot)
       src = (src >> rot) | (src << (64 - rot));
-   return rot;
+   return src;
 }
 
 static INLINE uint32_t
