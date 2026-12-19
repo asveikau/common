@@ -9,6 +9,8 @@
 #ifndef libcommon_glibc_check
 #define libcommon_glibc_check
 
+#include <limits.h>
+
 #define LIBCOMMON_GLIBC_CHECK(MAJOR,MINOR)                 \
   (__GLIBC__ &&                                            \
      (__GLIBC__ > MAJOR ||                                 \
