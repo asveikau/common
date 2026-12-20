@@ -29,6 +29,9 @@ struct utsname
 int
 uname(struct utsname *buf);
 
+int
+GetWindowsBuild();
+
 #if defined(__cplusplus)
 }
 #endif

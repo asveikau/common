@@ -14,13 +14,22 @@
 
 #pragma comment(lib, "version.lib")
 
-int
-uname(struct utsname *buf)
+struct Version
+{
+   ULONG Major;
+   ULONG Minor;
+   ULONG Build;
+};
+
+static
+struct Version
+GetVersionStruct()
 {
    PBYTE KSharedData = (PBYTE)0x7FFE0000;
    ULONG Major = *(PULONG)(KSharedData + 0x26c);
    ULONG Minor = *(PULONG)(KSharedData + 0x270);
    ULONG Build = 0;
+   struct Version r = {0};
 
    // KSharedData build number introduced in Win10...
    if (Major >= 10)
@@ -59,12 +68,31 @@ uname(struct utsname *buf)
       }
    }
 
+   r.Major = Major;
+   r.Minor = Minor;
+   r.Build = Build;
+
+   return r;
+}
+
+int
+GetWindowsBuild()
+{
+   struct Version v = GetVersionStruct();
+   return v.Build;
+}
+
+int
+uname(struct utsname *buf)
+{
+   struct Version v = GetVersionStruct();
+
    memset(buf, 0, sizeof(buf));
 
    strcpy(buf->sysname, "Windows");
 
    snprintf(
-      buf->release, sizeof(buf->release), "%u.%u.%u", Major, Minor, Build
+      buf->release, sizeof(buf->release), "%u.%u.%u", v.Major, v.Minor, v.Build
    );
 
 #if defined(_M_IX86)

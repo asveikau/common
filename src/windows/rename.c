@@ -74,16 +74,6 @@ NtSetInformationFile(
    return Fn(FileHandle, IoStatusBlock, FileInformation, Length, FileInformationClass);
 }
 
-static int
-GetWindowsBuild()
-{
-   struct utsname name;
-   int major, minor, build;
-   uname(&name);
-   sscanf(name.release, "%d.%d.%d", &major, &minor, &build);
-   return build;
-}
-
 NTSTATUS
 MoveFileByHandle(
    HANDLE FileHandle,
