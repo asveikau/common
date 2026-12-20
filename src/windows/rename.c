@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2014 Andrew Sveikauskas
+ Copyright (C) 2014, 2026 Andrew Sveikauskas
 
  Permission to use, copy, modify, and distribute this software for any
  purpose with or without fee is hereby granted, provided that the above
@@ -7,10 +7,17 @@
 */
 
 #include <common/ntops.h>
+#include <common/uname.h>
+
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define FileRenameInformation 10
+#define FileRenameInformation   10
+#define FileRenameInformationEx 65
+
+#define FILE_RENAME_REPLACE_IF_EXISTS 0x00000001
+#define FILE_RENAME_POSIX_SEMANTICS   0x00000002
 
 #pragma comment(lib, "ntdll.lib")
 
@@ -20,6 +27,13 @@ typedef struct _FILE_RENAME_INFORMATION {
     ULONG FileNameLength;
     WCHAR FileName[1];
 } FILE_RENAME_INFORMATION, *PFILE_RENAME_INFORMATION;
+
+typedef struct _FILE_RENAME_INFORMATION_EX {
+    ULONG Flags;
+    HANDLE RootDirectory;
+    ULONG FileNameLength;
+    WCHAR FileName[1];
+} FILE_RENAME_INFORMATION_EX, *PFILE_RENAME_INFORMATION_EX;
 
 static
 BOOLEAN
@@ -60,6 +74,16 @@ NtSetInformationFile(
    return Fn(FileHandle, IoStatusBlock, FileInformation, Length, FileInformationClass);
 }
 
+static int
+GetWindowsBuild()
+{
+   struct utsname name;
+   int major, minor, build;
+   uname(&name);
+   sscanf(name.release, "%d.%d.%d", &major, &minor, &build);
+   return build;
+}
+
 NTSTATUS
 MoveFileByHandle(
    HANDLE FileHandle,
@@ -70,7 +94,8 @@ MoveFileByHandle(
 {
    NTSTATUS Status = STATUS_SUCCESS;
    UNICODE_STRING NtPath = {0};
-   PFILE_RENAME_INFORMATION RenameInformation = NULL;
+   PVOID Info = NULL;
+   FILE_INFORMATION_CLASS InfoClass = 0;
    DWORD StructureLength = 0;
    DWORD Length = 0;
    IO_STATUS_BLOCK IoStatus = {0};
@@ -82,29 +107,54 @@ MoveFileByHandle(
    }
 
    Length = NtPath.Length;
-   StructureLength = FIELD_OFFSET(FILE_RENAME_INFORMATION, FileName) + Length;
-   RenameInformation = malloc(StructureLength);
-   if (!RenameInformation)
-   {
-      Status = STATUS_NO_MEMORY;
-      goto exit;
-   }
 
-   RenameInformation->ReplaceIfExists = ReplaceIfExists;
-   RenameInformation->RootDirectory = RootDirectory;
-   RenameInformation->FileNameLength = Length;
-   memcpy(RenameInformation->FileName, NtPath.Buffer, Length);
+   if (GetWindowsBuild() >= 16299)
+   {
+      PFILE_RENAME_INFORMATION_EX RenameInformationEx = NULL;
+      StructureLength = FIELD_OFFSET(FILE_RENAME_INFORMATION_EX, FileName) + Length;
+      InfoClass = FileRenameInformationEx;
+      Info = RenameInformationEx = malloc(StructureLength);
+      if (!RenameInformationEx)
+      {
+         Status = STATUS_NO_MEMORY;
+         goto exit;
+      }
+
+      RenameInformationEx->Flags =
+         ReplaceIfExists ? FILE_RENAME_REPLACE_IF_EXISTS : 0;
+      RenameInformationEx->RootDirectory = RootDirectory;
+      RenameInformationEx->FileNameLength = Length;
+      memcpy(RenameInformationEx->FileName, NtPath.Buffer, Length);
+   }
+   else
+   {
+      PFILE_RENAME_INFORMATION RenameInformation = NULL;
+
+      StructureLength = FIELD_OFFSET(FILE_RENAME_INFORMATION, FileName) + Length;
+      InfoClass = FileRenameInformation;
+      Info = RenameInformation = malloc(StructureLength);
+      if (!RenameInformation)
+      {
+         Status = STATUS_NO_MEMORY;
+         goto exit;
+      }
+
+      RenameInformation->ReplaceIfExists = ReplaceIfExists;
+      RenameInformation->RootDirectory = RootDirectory;
+      RenameInformation->FileNameLength = Length;
+      memcpy(RenameInformation->FileName, NtPath.Buffer, Length);
+   }
 
    Status = NtSetInformationFile(
       FileHandle,
       &IoStatus,
-      RenameInformation,
+      Info,
       StructureLength,
-      FileRenameInformation
+      InfoClass
    );
 
 exit:
-   free(RenameInformation);
+   free(Info);
    if (NtPath.Buffer)
       RtlFreeUnicodeString(&NtPath);
    return Status;
