@@ -66,10 +66,10 @@ endif
 
 ifdef WINDOWS
 LIBCOMMON_SRC+=\
-   $(LIBCOMMON_ROOT)src/error-windows.c \
-   $(LIBCOMMON_ROOT)src/error-winnt.c \
-   $(LIBCOMMON_ROOT)src/winutf.c \
-   $(LIBCOMMON_ROOT)src/winuname.c \
+   $(LIBCOMMON_ROOT)src/windows/error-windows.c \
+   $(LIBCOMMON_ROOT)src/windows/error-winnt.c \
+   $(LIBCOMMON_ROOT)src/windows/utf.c \
+   $(LIBCOMMON_ROOT)src/windows/uname.c \
    $(LIBCOMMON_ROOT)src/asprintf.c
 USE_BSD_GETOPT:=y
 else

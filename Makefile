@@ -36,5 +36,5 @@ sha512$(EXESUFFIX): src/crypto/test/hash.c $(LIBCOMMON) $(XP_SUPPORT_OBSJ)
 export
 depend:
 	env PROJECT=LIBCOMMON $(DEPEND) \
-	src/*.c src/*.cc src/*.m src/crypto/*.c \
+	src/*.c src/*.cc src/windows/*.c src/*.m src/crypto/*.c \
 		> depend.mk
