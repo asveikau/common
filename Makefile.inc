@@ -70,6 +70,8 @@ LIBCOMMON_SRC+=\
    $(LIBCOMMON_ROOT)src/windows/error-winnt.c \
    $(LIBCOMMON_ROOT)src/windows/utf.c \
    $(LIBCOMMON_ROOT)src/windows/uname.c \
+   $(LIBCOMMON_ROOT)src/windows/rename.c \
+   $(LIBCOMMON_ROOT)src/windows/delete.c \
    $(LIBCOMMON_ROOT)src/asprintf.c
 USE_BSD_GETOPT:=y
 else
