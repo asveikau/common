@@ -31,6 +31,16 @@ struct WinPStream : public common::PStream
    WinPStream() : handle(INVALID_HANDLE_VALUE) {}
    ~WinPStream() { if (handle != INVALID_HANDLE_VALUE) CloseHandle(handle);}
 
+   bool TryGetNativeHandle(common::FileHandle::T *h)
+   {
+      if (common::FileHandle::Valid(handle))
+      {
+         *h = handle;
+         return true;
+      }
+      return false;
+   }
+
    void
    open(const char *filename, common::OpenMode mode, error *err)
    {
@@ -173,6 +183,16 @@ struct UnixPStream : public common::PStream
 
    UnixPStream() : fd(-1) {}
    ~UnixPStream() { if (fd >= 0) close(fd); }
+
+   bool TryGetNativeHandle(common::FileHandle::T *h)
+   {
+      if (common::FileHandle::Valid(fd))
+      {
+         *h = fd;
+         return true;
+      }
+      return false;
+   }
 
    void
    open(const char *filename, common::OpenMode mode, error *err)

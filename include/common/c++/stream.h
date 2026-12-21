@@ -11,6 +11,7 @@
 
 #include "../error.h"
 #include "refcount.h"
+#include "handle.h"
 #include <stdio.h>
 #include <stdint.h>
 #include <functional>
@@ -33,6 +34,7 @@ struct StreamBase : public RefCountable
    virtual void Flush(error *err) {}
    virtual void Truncate(uint64_t length, error *err);
    virtual void GetStreamInfo(StreamInfo *, error *err) {}
+   virtual bool TryGetNativeHandle(FileHandle::T *h) { return false; }
 };
 
 struct PStream;

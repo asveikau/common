@@ -23,6 +23,8 @@ class Handle
    typename Info::T value;
 
 public:
+   typedef typename Info::T T;
+   static constexpr T InitialValue = Info::InitialValue;
 
    Handle() : value(Info::InitialValue) {}
    Handle(const Handle<Info> &other) = delete;
@@ -56,6 +58,13 @@ public:
 
    bool
    Valid() const
+   {
+      return Info::Valid(value);
+   }
+
+   static
+   bool
+   Valid(typename Info::T value)
    {
       return Info::Valid(value);
    }

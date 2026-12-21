@@ -71,6 +71,17 @@ public:
    int GetFd()        { return -1; }
 #endif
 
+   bool TryGetNativeHandle(common::FileHandle::T *h)
+   {
+      auto fd = GetFd();
+      if (common::FileHandle::Valid(fd))
+      {
+         *h = fd;
+         return true;
+      }
+      return false;
+   }
+
    uint64_t GetSize(error *err)
    {
       uint64_t r = 0;
