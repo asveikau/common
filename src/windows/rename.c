@@ -84,16 +84,25 @@ MoveFileByHandle(
 {
    NTSTATUS Status = STATUS_SUCCESS;
    UNICODE_STRING NtPath = {0};
+   BOOL NtPathOnHeap = FALSE;
    PVOID Info = NULL;
    FILE_INFORMATION_CLASS InfoClass = 0;
    DWORD StructureLength = 0;
    DWORD Length = 0;
    IO_STATUS_BLOCK IoStatus = {0};
 
-   if (!RtlDosPathNameToNtPathName_U(NewFileName, &NtPath, NULL, NULL))
+   if (!RootDirectory)
    {
-      Status = STATUS_NO_MEMORY;
-      goto exit;
+      NtPathOnHeap = TRUE;
+      if (!RtlDosPathNameToNtPathName_U(NewFileName, &NtPath, NULL, NULL))
+      {
+         Status = STATUS_NO_MEMORY;
+         goto exit;
+      }
+   }
+   else
+   {
+      RtlInitUnicodeString(&NtPath, NewFileName);
    }
 
    Length = NtPath.Length;
@@ -145,7 +154,7 @@ MoveFileByHandle(
 
 exit:
    free(Info);
-   if (NtPath.Buffer)
+   if (NtPathOnHeap && NtPath.Buffer)
       RtlFreeUnicodeString(&NtPath);
    return Status;
 }
