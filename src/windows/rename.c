@@ -111,7 +111,7 @@ MoveFileByHandle(
       }
 
       RenameInformationEx->Flags =
-         ReplaceIfExists ? FILE_RENAME_REPLACE_IF_EXISTS : 0;
+         ReplaceIfExists ? FILE_RENAME_REPLACE_IF_EXISTS | FILE_RENAME_POSIX_SEMANTICS : 0;
       RenameInformationEx->RootDirectory = RootDirectory;
       RenameInformationEx->FileNameLength = Length;
       memcpy(RenameInformationEx->FileName, NtPath.Buffer, Length);
