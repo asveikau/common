@@ -1,5 +1,5 @@
 /*
- Copyright (C) 2020 Andrew Sveikauskas
+ Copyright (C) 2020, 2026 Andrew Sveikauskas
 
  Permission to use, copy, modify, and distribute this software for any
  purpose with or without fee is hereby granted, provided that the above
@@ -13,10 +13,8 @@
 //    We try to use in-kernel I/O, one motivation for this is I want to
 //    be ready for things like NFS server side copy.
 //    Linux: use copy_file_range(2) or sendfile(2), falling back to
-//    read(2) and write(2) for old kernels.
-//       TODO: remove syscall stub if requiring glibc 2.27 or later
-//       TODO: FreeBSD added copy_file_range(2) in June of 2019, not in a
-//             release yet
+//    read(2) and write(2) for old kernels or cross-device copies.
+//    FreeBSD: use copy_file_range(2) on FreeBSD 13.0 or higher
 //    Solaris: use sendfile(3C)
 //    Other: read(2) and write(2)
 //
@@ -63,7 +61,37 @@ exit:
    free(srcW);
    free(dstW);
 }
-#elif !defined(__sun__)
+#endif
+
+#if defined(__linux__)
+#define HAVE_COPY_FILE_RANGE 1
+
+#include <sys/types.h>
+#include <common/glibccheck.h>
+
+// Added to glibc 2.27 on 2018-02-01.
+//
+#if !LIBCOMMON_GLIBC_CHECK(2,27)
+#include <sys/syscall.h>
+#define copy_file_range copy_file_range_local
+static loff_t
+copy_file_range(int fd_in, loff_t *off_in, int fd_out, loff_t *off_out, size_t len, unsigned int flags)
+{
+   return syscall(__NR_copy_file_range, fd_in, off_in, fd_out, off_out, len, flags);
+}
+#endif
+#endif
+
+#if defined(__FreeBSD__)
+#include <sys/param.h>
+
+#if __FreeBSD_version >= 1300000
+#define HAVE_COPY_FILE_RANGE 1
+#include <sys/types.h>
+#endif
+#endif
+
+#if !defined(_WINDOWS) && (defined(__linux__) || (!defined(HAVE_COPY_FILE_RANGE) && !defined(__sun__)))
 
 static
 void
@@ -95,37 +123,11 @@ exit:;
 
 #endif
 
-#if defined(__linux__)
-#include <sys/syscall.h>
-#include <sys/types.h>
-#define copy_file_range copy_file_range_local
-// NB: Added to glibc 2.27 on 2018-02-01.
-// Some day we can remove this.
-static
-loff_t
-copy_file_range(
-   int fd_in,
-   loff_t *off_in,
-   int fd_out,
-   loff_t *off_out,
-   size_t len,
-   unsigned int flags
-)
-{
-   return syscall(
-      __NR_copy_file_range,
-      fd_in,
-      off_in,
-      fd_out,
-      off_out,
-      len,
-      flags
-   );
-}
-#endif
-
 #if defined(__linux__) || defined(__sun__)
 #include <sys/sendfile.h>
+#endif
+
+#if defined(HAVE_COPY_FILE_RANGE) || defined(__sun__)
 
 static
 ssize_t
@@ -137,11 +139,13 @@ copy_range(
 )
 {
    ssize_t r;
-#if defined(__linux__)
+#if defined(HAVE_COPY_FILE_RANGE)
    off_t readOff = off, writeOff = off;
    r = copy_file_range(infd, &readOff, outfd, &writeOff, len, 0);
+#if defined(__linux__)
    if (r < 0 && errno == ENOSYS)
       r = sendfile(outfd, infd, &readOff, len);
+#endif
 #else
    off_t offp = off;
    r = sendfile(outfd, infd, &offp, len);
@@ -162,10 +166,22 @@ copy_fds(struct stat *stat, int infd, int outfd, error *err)
    {
       ssize_t r = copy_range(infd, outfd, off, MIN(len, SSIZE_MAX));
 #if defined(__linux__)
-      // On Linux 2.6.0 through 2.6.32 [2010-02-24], sendfile(2) needs outfd to
-      // be a socket.
-      //
-      if (r < 0 && errno == ENOTSOCK && !off)
+      bool ok = false;
+      switch (errno)
+      {
+      case ENOTSOCK:
+         // On Linux 2.6.0 through 2.6.32 [2010-02-24], sendfile(2) needs outfd to
+         // be a socket.
+         //
+         ok = true;
+         break;
+      case EXDEV:
+         // On Linux 5.3, cross-device copy doesn't work.
+         //
+         ok = true;
+         break;
+      }
+      if (r < 0 && ok && !off)
       {
          copy_fds_readwrite(stat, infd, outfd, err);
          return;
