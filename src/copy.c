@@ -61,34 +61,8 @@ exit:
    free(srcW);
    free(dstW);
 }
-#endif
-
-#if defined(__linux__)
-#define HAVE_COPY_FILE_RANGE 1
-
-#include <sys/types.h>
-#include <common/glibccheck.h>
-
-// Added to glibc 2.27 on 2018-02-01.
-//
-#if !LIBCOMMON_GLIBC_CHECK(2,27)
-#include <sys/syscall.h>
-#define copy_file_range copy_file_range_local
-static loff_t
-copy_file_range(int fd_in, loff_t *off_in, int fd_out, loff_t *off_out, size_t len, unsigned int flags)
-{
-   return syscall(__NR_copy_file_range, fd_in, off_in, fd_out, off_out, len, flags);
-}
-#endif
-#endif
-
-#if defined(__FreeBSD__)
-#include <sys/param.h>
-
-#if __FreeBSD_version >= 1300000
-#define HAVE_COPY_FILE_RANGE 1
-#include <sys/types.h>
-#endif
+#else
+#include <common/copyfilerange.h>
 #endif
 
 #if !defined(_WINDOWS) && (defined(__linux__) || (!defined(HAVE_COPY_FILE_RANGE) && !defined(__sun__)))
