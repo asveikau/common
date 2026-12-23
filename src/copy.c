@@ -154,6 +154,11 @@ copy_fds(struct stat *stat, int infd, int outfd, error *err)
          //
          ok = true;
          break;
+      case EOPNOTSUPP:
+         // Per manpage, this is possible.
+         //
+         ok = true;
+         break;
       }
       if (r < 0 && ok && !off)
       {
