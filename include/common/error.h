@@ -47,7 +47,11 @@ typedef struct error_
    void (*free_fn)(void* context);
 
 #if defined(__cplusplus)
-   error_() { memset(this, 0, sizeof(*this)); }
+   error_() : source(ERROR_SRC_SUCCESS),
+              code(0),
+              context(nullptr),
+              get_string(nullptr),
+              free_fn(nullptr) {}
    error_(const error_&p) = delete;
    ~error_() { error_clear(this); }
 #endif
