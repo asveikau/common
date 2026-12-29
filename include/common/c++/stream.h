@@ -163,6 +163,16 @@ CreateMemoryStream(MemoryStreamLockSheme locking, PStream **out, error *err)
    CreateMemoryStream(buf, locking, out, err);
 }
 
+uint64_t
+CopyRange(
+   common::PStream *src,
+   uint64_t srcOff,
+   common::PStream *dst,
+   uint64_t dstOff,
+   uint64_t len,
+   error *err
+);
+
 } // namespace
 
 #endif
