@@ -7,6 +7,8 @@ $(LIBCOMMON_ROOT)src/asprintf.o: $(LIBCOMMON_ROOT)src/asprintf.c $(LIBCOMMON_ROO
 	$(CC) $(CFLAGS) $(LIBCOMMON_CFLAGS) $(LATE_CFLAGS) -c -o $@ $<
 $(LIBCOMMON_ROOT)src/backtrace.o: $(LIBCOMMON_ROOT)src/backtrace.c $(LIBCOMMON_ROOT)include/common/arraysize.h $(LIBCOMMON_ROOT)include/common/backtrace.h
 	$(CC) $(CFLAGS) $(LIBCOMMON_CFLAGS) $(LATE_CFLAGS) -c -o $@ $<
+$(LIBCOMMON_ROOT)src/base64.o: $(LIBCOMMON_ROOT)src/base64.c $(LIBCOMMON_ROOT)include/common/base64.h $(LIBCOMMON_ROOT)include/common/error.h $(LIBCOMMON_ROOT)include/common/minmax.h $(LIBCOMMON_ROOT)include/common/size.h
+	$(CC) $(CFLAGS) $(LIBCOMMON_CFLAGS) $(LATE_CFLAGS) -c -o $@ $<
 $(LIBCOMMON_ROOT)src/buffer.o: $(LIBCOMMON_ROOT)src/buffer.c $(LIBCOMMON_ROOT)include/common/buffer.h $(LIBCOMMON_ROOT)include/common/error.h $(LIBCOMMON_ROOT)include/common/minmax.h $(LIBCOMMON_ROOT)include/common/size.h
 	$(CC) $(CFLAGS) $(LIBCOMMON_CFLAGS) $(LATE_CFLAGS) -c -o $@ $<
 $(LIBCOMMON_ROOT)src/bundle.o: $(LIBCOMMON_ROOT)src/bundle.c $(LIBCOMMON_ROOT)include/common/error.h $(LIBCOMMON_ROOT)include/common/lazy.h $(LIBCOMMON_ROOT)include/common/path.h

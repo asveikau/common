@@ -7,6 +7,7 @@ MAKEFILES_ROOT?=$(LIBCOMMON_ROOT)submodules/makefiles/
 LIBCOMMON_SRC:=\
    $(LIBCOMMON_ROOT)src/appdata.c \
    $(LIBCOMMON_ROOT)src/backtrace.c \
+   $(LIBCOMMON_ROOT)src/base64.c \
    $(LIBCOMMON_ROOT)src/buffer.c \
    $(LIBCOMMON_ROOT)src/bundle.c \
    $(LIBCOMMON_ROOT)src/crashlog.c \

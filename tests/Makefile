@@ -6,6 +6,7 @@ include ../Makefile.inc
 
 TESTS=append-path$(EXESUFFIX) utf$(EXESUFFIX) log$(EXESUFFIX) cp$(EXESUFFIX)
 TESTS+=linereader$(EXESUFFIX)
+TESTS+=base64$(EXESUFFIX)
 
 ifndef WINDOWS
 TESTS+=fsinfo$(EXESUFFIX)
@@ -34,5 +35,8 @@ log$(EXESUFFIX): log.c $(LIBCOMMON)
 cp$(EXESUFFIX): cp.c $(LIBCOMMON)
 	$(CC) $(CFLAGS) -o $@ cp.c $(LIBCOMMON)
 
-linereader$(EXESUFFIX): linereader.cc $(LIBCOMON)
+linereader$(EXESUFFIX): linereader.cc $(LIBCOMMON)
 	$(CXX) -g $(CFLAGS) -o $@ linereader.cc $(LIBCOMMON)
+
+base64$(EXESUFFIX): base64.c $(LIBCOMMON)
+	$(CC) -g $(CFLAGS) -o $@ base64.c $(LIBCOMMON)
