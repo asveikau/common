@@ -8,6 +8,7 @@
 
 #include <common/c++/stream.h>
 #include <common/copyfilerange.h>
+#include <common/minmax.h>
 
 uint64_t
 common::CopyRange(
