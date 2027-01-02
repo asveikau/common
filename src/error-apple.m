@@ -55,6 +55,7 @@ cferror_get_string(error *err)
 {
    CFErrorRef cfError = err->context;
    CFStringRef desc = CFErrorCopyDescription(cfError);
+   const char *r = "CFError";
    if (desc)
    {
       const char *msg = CFStringGetCStringPtr(desc, kCFStringEncodingUTF8);
@@ -67,14 +68,15 @@ cferror_get_string(error *err)
             err->context = dupe;
             err->get_string = get_string_from_context;
             err->free_fn = free;
-
-            return dupe;
+            r = dupe;
+            goto exit;
          }
       }
-      CFRelease(desc);
    }
-
-   return "CFError";
+exit:
+   if (desc)
+      CFRelease(desc);
+   return r;
 }
 
 static void
