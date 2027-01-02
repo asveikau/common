@@ -98,6 +98,15 @@ error_set_osstatus(error *err, OSStatus oserr);
 
 void
 error_set_darwin(error *err, int ret);
+
+void
+error_set_cferror(error *err, CFErrorRef cfError);
+
+#if defined(__OBJC__)
+@class NSError;
+void
+error_set_nserror(error *err, NSError *nsError);
+#endif
 #endif
 
 void
